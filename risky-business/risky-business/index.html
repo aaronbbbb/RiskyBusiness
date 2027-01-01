@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Risky Business — Play-Money Parlor for Coin Flips, Card Pulls &amp; Dice Rolls</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23100e0c'/%3E%3Ccircle cx='18' cy='18' r='14' fill='none' stroke='%23e4c57b' stroke-width='1.8'/%3E%3Cpath d='M18 9L24 18L18 27L12 18Z' fill='%23e4c57b'/%3E%3C/svg%3E" />
+  <meta name="description" content="Risky Business is a play-money parlor simulator featuring 3D coin flips, 52-card pulls &amp; Hi-Lo streaks, and dual 3D dice rolls. Zero real money, 100% tactile fun." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="parlor-shell">
+    <!-- Top Masthead -->
+    <header class="masthead" role="banner">
+      <div class="masthead-inner">
+        <div class="brand-lockup">
+          <div class="brand-crest" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+              <circle cx="18" cy="18" r="16.5" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="18" cy="18" r="13" stroke="currentColor" stroke-width="0.75" stroke-dasharray="2 2.5" />
+              <path d="M18 8.5L24.5 18L18 27.5L11.5 18L18 8.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4" />
+              <circle cx="18" cy="18" r="2.6" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">Risky Business</h1>
+            <p class="brand-tagline">Play-Money House of Chance</p>
+          </div>
+        </div>
+
+        <nav class="game-nav" aria-label="Choose a table game" role="tablist">
+          <button
+            type="button"
+            id="tab-coin"
+            class="nav-tab is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-coin"
+            data-game="coin"
+          >
+            <span class="tab-glyph" aria-hidden="true">◎</span>
+            <span>Coin Flip</span>
+          </button>
+          <button
+            type="button"
+            id="tab-cards"
+            class="nav-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-cards"
+            data-game="cards"
+          >
+            <span class="tab-glyph" aria-hidden="true">♠</span>
+            <span>Card Pull</span>
+          </button>
+          <button
+            type="button"
+            id="tab-dice"
+            class="nav-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-dice"
+            data-game="dice"
+          >
+            <span class="tab-glyph" aria-hidden="true">⚄</span>
+            <span>Dice Roll</span>
+          </button>
+        </nav>
+
+        <div class="bankroll-cluster">
+          <div class="bankroll-vault" aria-live="polite">
+            <span class="vault-label">Play Bankroll</span>
+            <div class="vault-amount-row">
+              <span id="bankroll-value" class="vault-amount">$2,500</span>
+              <span id="bankroll-delta" class="vault-delta" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="btn-refill"
+            class="icon-action-btn"
+            title="Refill play chips"
+            aria-label="Refill play chips"
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6L16.5 7.3" />
+              <path d="M16.5 3.5v3.8h-3.8" />
+            </svg>
+            <span class="btn-label">Refill</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-sound"
+            class="icon-action-btn is-on"
+            aria-pressed="true"
+            title="Toggle sound effects"
+            aria-label="Toggle sound effects"
+          >
+            <svg class="sound-icon-on" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.5 4.8L5.6 8H3v4h2.6l3.9 3.2V4.8Z" />
+              <path d="M13.2 7.4a4.2 4.2 0 0 1 0 5.2" />
+              <path d="M15.6 5.2a7.2 7.2 0 0 1 0 9.6" />
+            </svg>
+            <svg class="sound-icon-off" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.5 4.8L5.6 8H3v4h2.6l3.9 3.2V4.8Z" />
+              <path d="M13 8l4 4m0-4l-4 4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Parlor Floor -->
+    <main class="parlor-main">
+      <!-- Left / Center Felt Table -->
+      <section class="felt-table" aria-label="Active game table">
+        <div class="table-rail">
+          <!-- Shared Outcome Banner -->
+          <div id="table-status" class="table-status" role="status" aria-live="polite">
+            <span class="status-text">Place your play-money chips and make your call.</span>
+          </div>
+
+          <!-- ==================== GAME 1: COIN FLIP ==================== -->
+          <div id="panel-coin" class="game-panel is-active" role="tabpanel" aria-labelledby="tab-coin">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Royal Mint Coin Flip</h2>
+                <p class="panel-subtitle">Call the toss in Single Flip or up the stakes with a Double Toss.</p>
+              </div>
+              <div class="mode-switch" role="group" aria-label="Coin flip mode">
+                <button type="button" id="coin-mode-single" class="mode-btn is-active" data-coin-mode="single">Single (1×)</button>
+                <button type="button" id="coin-mode-double" class="mode-btn" data-coin-mode="double">Double (2×)</button>
+              </div>
+            </div>
+
+            <div class="stage-arena coin-arena">
+              <div class="coin-pair" id="coin-pair" data-mode="single">
+                <div class="coin-slot">
+                  <div class="coin-rig" id="coin-rig-1">
+                    <div class="coin-body" id="coin-body-1">
+                      <div class="coin-face coin-heads" aria-label="Heads">
+                        <svg viewBox="0 0 120 120" class="coin-engraving" aria-hidden="true">
+                          <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2" />
+                          <circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" />
+                          <path d="M36 73L41 44L52 56L60 39L68 56L79 44L84 73H36Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+                          <rect x="37" y="77" width="46" height="6" rx="3" fill="currentColor" />
+                          <text x="60" y="100" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="3" fill="currentColor">HEADS</text>
+                        </svg>
+                      </div>
+                      <div class="coin-face coin-tails" aria-label="Tails">
+                        <svg viewBox="0 0 120 120" class="coin-engraving" aria-hidden="true">
+                          <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2" />
+                          <circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" />
+                          <path d="M60 33L74 60L60 85L46 60L60 33Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+                          <circle cx="60" cy="60" r="6" fill="currentColor" />
+                          <text x="60" y="100" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="3" fill="currentColor">TAILS</text>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="coin-shadow" id="coin-shadow-1" aria-hidden="true"></div>
+                </div>
+
+                <div class="coin-slot coin-slot-second" id="coin-slot-2">
+                  <div class="coin-rig" id="coin-rig-2">
+                    <div class="coin-body" id="coin-body-2">
+                      <div class="coin-face coin-heads" aria-label="Heads">
+                        <svg viewBox="0 0 120 120" class="coin-engraving" aria-hidden="true">
+                          <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2" />
+                          <circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" />
+                          <path d="M36 73L41 44L52 56L60 39L68 56L79 44L84 73H36Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+                          <rect x="37" y="77" width="46" height="6" rx="3" fill="currentColor" />
+                          <text x="60" y="100" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="3" fill="currentColor">HEADS</text>
+                        </svg>
+                      </div>
+                      <div class="coin-face coin-tails" aria-label="Tails">
+                        <svg viewBox="0 0 120 120" class="coin-engraving" aria-hidden="true">
+                          <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2" />
+                          <circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" />
+                          <path d="M60 33L74 60L60 85L46 60L60 33Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+                          <circle cx="60" cy="60" r="6" fill="currentColor" />
+                          <text x="60" y="100" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="3" fill="currentColor">TAILS</text>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="coin-shadow" id="coin-shadow-2" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="stage-meta-row">
+                <span class="meta-readout">Hot Streak: <strong id="coin-streak">0</strong></span>
+                <span class="meta-readout" id="coin-last-result">Ready to toss</span>
+              </div>
+            </div>
+
+            <div id="coin-bets-single" class="bet-grid bet-grid-2" role="radiogroup" aria-label="Single coin flip call">
+              <button type="button" id="bet-coin-heads" class="bet-tile is-selected" data-coin-bet="heads" role="radio" aria-checked="true">
+                <span class="bet-tile-title">Heads</span>
+                <span class="bet-tile-meta">50% · 1.98×</span>
+              </button>
+              <button type="button" id="bet-coin-tails" class="bet-tile" data-coin-bet="tails" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Tails</span>
+                <span class="bet-tile-meta">50% · 1.98×</span>
+              </button>
+            </div>
+
+            <div id="coin-bets-double" class="bet-grid bet-grid-3 is-hidden" role="radiogroup" aria-label="Double coin flip call">
+              <button type="button" id="bet-coin-hh" class="bet-tile is-selected" data-coin-bet="hh" role="radio" aria-checked="true">
+                <span class="bet-tile-title">Both Heads</span>
+                <span class="bet-tile-meta">25% · 3.90×</span>
+              </button>
+              <button type="button" id="bet-coin-split" class="bet-tile" data-coin-bet="split" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Split (H + T)</span>
+                <span class="bet-tile-meta">50% · 1.96×</span>
+              </button>
+              <button type="button" id="bet-coin-tt" class="bet-tile" data-coin-bet="tt" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Both Tails</span>
+                <span class="bet-tile-meta">25% · 3.90×</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==================== GAME 2: CARD PULL ==================== -->
+          <div id="panel-cards" class="game-panel" role="tabpanel" aria-labelledby="tab-cards" hidden>
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Velvet Shoe Card Pull</h2>
+                <p class="panel-subtitle">Pull a single card against the odds, or chain High-Low calls and cash out.</p>
+              </div>
+              <div class="mode-switch" role="group" aria-label="Card pull mode">
+                <button type="button" id="card-mode-draw" class="mode-btn is-active" data-card-mode="draw">Instant Draw</button>
+                <button type="button" id="card-mode-hilo" class="mode-btn" data-card-mode="hilo">Hi-Lo Streak</button>
+              </div>
+            </div>
+
+            <div class="stage-arena card-arena">
+              <div class="card-table-layout">
+                <!-- Shoe Stack -->
+                <div class="deck-shoe-wrap">
+                  <div class="deck-stack" aria-hidden="true">
+                    <div class="deck-back-card layer-3"></div>
+                    <div class="deck-back-card layer-2"></div>
+                    <div class="deck-back-card layer-1"></div>
+                  </div>
+                  <div class="deck-controls">
+                    <span class="deck-count"><strong id="shoe-remaining">52</strong> cards</span>
+                    <button type="button" id="btn-reshuffle" class="subtle-link-btn">Reshuffle</button>
+                  </div>
+                </div>
+
+                <!-- Active 3D Playing Card -->
+                <div class="active-card-slot">
+                  <div class="playing-card" id="active-playing-card">
+                    <div class="playing-card-inner" id="playing-card-inner">
+                      <div class="card-back-face">
+                        <div class="card-back-pattern">
+                          <span class="card-back-monogram">RB</span>
+                        </div>
+                      </div>
+                      <div class="card-front-face" id="card-front-face">
+                        <div class="card-corner card-corner-top">
+                          <span class="card-rank" id="card-rank-top">A</span>
+                          <span class="card-suit" id="card-suit-top">♠</span>
+                        </div>
+                        <div class="card-center-art" id="card-center-art">♠</div>
+                        <div class="card-corner card-corner-bottom">
+                          <span class="card-rank" id="card-rank-bottom">A</span>
+                          <span class="card-suit" id="card-suit-bottom">♠</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Recent Pulled Cards Fan -->
+                <div class="discard-tray">
+                  <span class="tray-label">Recent Pulls</span>
+                  <div id="recent-cards-strip" class="recent-cards-strip" aria-label="Recently drawn cards">
+                    <span class="tray-empty">No draws yet</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hi-Lo Live Pot Bar (Visible in Hi-Lo mode) -->
+              <div id="hilo-live-bar" class="hilo-live-bar is-hidden">
+                <div class="hilo-metric">
+                  <span class="hilo-metric-label">Current Streak</span>
+                  <strong id="hilo-streak-val" class="hilo-metric-value">0</strong>
+                </div>
+                <div class="hilo-metric">
+                  <span class="hilo-metric-label">Multiplier</span>
+                  <strong id="hilo-mult-val" class="hilo-metric-value">1.00×</strong>
+                </div>
+                <div class="hilo-metric">
+                  <span class="hilo-metric-label">Live Payout</span>
+                  <strong id="hilo-payout-val" class="hilo-metric-value">$0</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Instant Draw Bet Options -->
+            <div id="card-bets-draw" class="bet-grid bet-grid-4" role="radiogroup" aria-label="Instant card draw bet">
+              <button type="button" id="bet-card-red" class="bet-tile is-selected" data-card-bet="red" role="radio" aria-checked="true">
+                <span class="bet-tile-title"><span class="suit-red">♥ ♦</span> Red</span>
+                <span class="bet-tile-meta">50% · 1.98×</span>
+              </button>
+              <button type="button" id="bet-card-black" class="bet-tile" data-card-bet="black" role="radio" aria-checked="false">
+                <span class="bet-tile-title">♠ ♣ Black</span>
+                <span class="bet-tile-meta">50% · 1.98×</span>
+              </button>
+              <button type="button" id="bet-card-high" class="bet-tile" data-card-bet="high" role="radio" aria-checked="false">
+                <span class="bet-tile-title">High (8–A)</span>
+                <span class="bet-tile-meta">53.8% · 1.82×</span>
+              </button>
+              <button type="button" id="bet-card-low" class="bet-tile" data-card-bet="low" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Low (2–7)</span>
+                <span class="bet-tile-meta">46.2% · 2.12×</span>
+              </button>
+              <button type="button" id="bet-card-spades" class="bet-tile" data-card-bet="spades" role="radio" aria-checked="false">
+                <span class="bet-tile-title">♠ Spades</span>
+                <span class="bet-tile-meta">25% · 3.92×</span>
+              </button>
+              <button type="button" id="bet-card-hearts" class="bet-tile" data-card-bet="hearts" role="radio" aria-checked="false">
+                <span class="bet-tile-title"><span class="suit-red">♥</span> Hearts</span>
+                <span class="bet-tile-meta">25% · 3.92×</span>
+              </button>
+              <button type="button" id="bet-card-face" class="bet-tile" data-card-bet="face" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Face (J/Q/K)</span>
+                <span class="bet-tile-meta">23.1% · 4.25×</span>
+              </button>
+              <button type="button" id="bet-card-ace" class="bet-tile" data-card-bet="ace" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Any Ace</span>
+                <span class="bet-tile-meta">7.7% · 12.50×</span>
+              </button>
+            </div>
+
+            <!-- Hi-Lo Controls (Visible in Hi-Lo mode) -->
+            <div id="card-bets-hilo" class="hilo-action-row is-hidden">
+              <button type="button" id="btn-hilo-higher" class="hilo-choice-btn" disabled>
+                <span class="hilo-arrow" aria-hidden="true">▲</span>
+                <span class="hilo-choice-title">Higher</span>
+                <span class="hilo-choice-odds" id="hilo-higher-odds">Deal first</span>
+              </button>
+              <button type="button" id="btn-hilo-lower" class="hilo-choice-btn" disabled>
+                <span class="hilo-arrow" aria-hidden="true">▼</span>
+                <span class="hilo-choice-title">Lower</span>
+                <span class="hilo-choice-odds" id="hilo-lower-odds">Deal first</span>
+              </button>
+              <button type="button" id="btn-hilo-cashout" class="hilo-cashout-btn" disabled>
+                <span class="hilo-choice-title">Cash Out</span>
+                <span class="hilo-choice-odds" id="hilo-cashout-label">$0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==================== GAME 3: DICE ROLL ==================== -->
+          <div id="panel-dice" class="game-panel" role="tabpanel" aria-labelledby="tab-dice" hidden>
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Crown &amp; Bones Dice Roll</h2>
+                <p class="panel-subtitle">Toss two ivory dice on classic felt props or set your own target line.</p>
+              </div>
+              <div class="mode-switch" role="group" aria-label="Dice roll mode">
+                <button type="button" id="dice-mode-table" class="mode-btn is-active" data-dice-mode="table">Felt Props</button>
+                <button type="button" id="dice-mode-slider" class="mode-btn" data-dice-mode="slider">Custom Line</button>
+              </div>
+            </div>
+
+            <div class="stage-arena dice-arena">
+              <div class="dice-tray">
+                <div class="die-scene">
+                  <div class="die-cube" id="die-cube-1" aria-label="First die">
+                    <div class="die-face die-face-1"><span class="pip pip-c"></span></div>
+                    <div class="die-face die-face-2"><span class="pip pip-tl"></span><span class="pip pip-br"></span></div>
+                    <div class="die-face die-face-3"><span class="pip pip-tl"></span><span class="pip pip-c"></span><span class="pip pip-br"></span></div>
+                    <div class="die-face die-face-4"><span class="pip pip-tl"></span><span class="pip pip-tr"></span><span class="pip pip-bl"></span><span class="pip pip-br"></span></div>
+                    <div class="die-face die-face-5"><span class="pip pip-tl"></span><span class="pip pip-tr"></span><span class="pip pip-c"></span><span class="pip pip-bl"></span><span class="pip pip-br"></span></div>
+                    <div class="die-face die-face-6"><span class="pip pip-tl"></span><span class="pip pip-tr"></span><span class="pip pip-ml"></span><span class="pip pip-mr"></span><span class="pip pip-bl"></span><span class="pip pip-br"></span></div>
+                  </div>
+                </div>
+
+                <div class="dice-sum-badge" aria-live="polite">
+                  <span class="sum-caption">Total</span>
+                  <strong id="dice-sum-readout" class="sum-value">7</strong>
+                </div>
+
+                <div class="die-scene">
+                  <div class="die-cube" id="die-cube-2" aria-label="Second die">
+                    <div class="die-face die-face-1"><span class="pip pip-c"></span></div>
+                    <div class="die-face die-face-2"><span class="pip pip-tl"></span><span class="pip pip-br"></span></div>
+                    <div class="die-face die-face-3"><span class="pip pip-tl"></span><span class="pip pip-c"></span><span class="pip pip-br"></span></div>
+                    <div class="die-face die-face-4"><span class="pip pip-tl"></span><span class="pip pip-tr"></span><span class="pip pip-bl"></span><span class="pip pip-br"></span></div>
+                    <div class="die-face die-face-5"><span class="pip pip-tl"></span><span class="pip pip-tr"></span><span class="pip pip-c"></span><span class="pip pip-bl"></span><span class="pip pip-br"></span></div>
+                    <div class="die-face die-face-6"><span class="pip pip-tl"></span><span class="pip pip-tr"></span><span class="pip pip-ml"></span><span class="pip pip-mr"></span><span class="pip pip-bl"></span><span class="pip pip-br"></span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stage-meta-row">
+                <span class="meta-readout" id="dice-pair-readout">3 + 4 · Ready to roll</span>
+              </div>
+            </div>
+
+            <!-- Felt Props Grid -->
+            <div id="dice-bets-table" class="bet-grid bet-grid-4" role="radiogroup" aria-label="Dice table bets">
+              <button type="button" id="bet-dice-under7" class="bet-tile is-selected" data-dice-bet="under7" role="radio" aria-checked="true">
+                <span class="bet-tile-title">Under 7</span>
+                <span class="bet-tile-meta">41.7% · 2.35×</span>
+              </button>
+              <button type="button" id="bet-dice-seven" class="bet-tile" data-dice-bet="seven" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Lucky 7</span>
+                <span class="bet-tile-meta">16.7% · 5.85×</span>
+              </button>
+              <button type="button" id="bet-dice-over7" class="bet-tile" data-dice-bet="over7" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Over 7</span>
+                <span class="bet-tile-meta">41.7% · 2.35×</span>
+              </button>
+              <button type="button" id="bet-dice-doubles" class="bet-tile" data-dice-bet="doubles" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Any Doubles</span>
+                <span class="bet-tile-meta">16.7% · 5.85×</span>
+              </button>
+              <button type="button" id="bet-dice-even" class="bet-tile" data-dice-bet="even" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Even Sum</span>
+                <span class="bet-tile-meta">50.0% · 1.96×</span>
+              </button>
+              <button type="button" id="bet-dice-odd" class="bet-tile" data-dice-bet="odd" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Odd Sum</span>
+                <span class="bet-tile-meta">50.0% · 1.96×</span>
+              </button>
+              <button type="button" id="bet-dice-snake" class="bet-tile" data-dice-bet="snake" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Snake Eyes (2)</span>
+                <span class="bet-tile-meta">2.8% · 34.00×</span>
+              </button>
+              <button type="button" id="bet-dice-boxcars" class="bet-tile" data-dice-bet="boxcars" role="radio" aria-checked="false">
+                <span class="bet-tile-title">Boxcars (12)</span>
+                <span class="bet-tile-meta">2.8% · 34.00×</span>
+              </button>
+            </div>
+
+            <!-- Custom Over/Under Slider -->
+            <div id="dice-bets-slider" class="dice-slider-panel is-hidden">
+              <div class="slider-top-row">
+                <div class="mode-switch" role="group" aria-label="Roll direction">
+                  <button type="button" id="dice-dir-over" class="mode-btn is-active" data-dice-dir="over">Roll Over</button>
+                  <button type="button" id="dice-dir-under" class="mode-btn" data-dice-dir="under">Roll Under</button>
+                </div>
+                <div class="slider-readout">
+                  <span id="slider-rule-text">Win on 8–12</span>
+                  <strong id="slider-odds-text">41.7% · 2.35×</strong>
+                </div>
+              </div>
+              <div class="slider-track-wrap">
+                <label for="dice-target-slider" class="sr-only">Target total</label>
+                <input type="range" id="dice-target-slider" min="3" max="11" step="1" value="7" />
+                <div class="slider-ticks" aria-hidden="true">
+                  <span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== SHARED WAGER TRAY ==================== -->
+          <div class="wager-dock">
+            <div class="chip-rack" aria-label="Add play chips to wager">
+              <button type="button" class="poker-chip chip-10" data-chip="10" aria-label="Add $10 chip"><span>10</span></button>
+              <button type="button" class="poker-chip chip-25" data-chip="25" aria-label="Add $25 chip"><span>25</span></button>
+              <button type="button" class="poker-chip chip-100" data-chip="100" aria-label="Add $100 chip"><span>100</span></button>
+              <button type="button" class="poker-chip chip-500" data-chip="500" aria-label="Add $500 chip"><span>500</span></button>
+              <button type="button" class="poker-chip chip-1000" data-chip="1000" aria-label="Add $1,000 chip"><span>1K</span></button>
+            </div>
+
+            <div class="wager-controls-row">
+              <div class="wager-input-group">
+                <label for="wager-input" class="wager-label">Wager</label>
+                <div class="wager-field">
+                  <span class="currency-prefix" aria-hidden="true">$</span>
+                  <input type="number" id="wager-input" min="5" max="100000" step="5" value="100" inputmode="numeric" />
+                </div>
+                <div class="wager-quick-btns">
+                  <button type="button" id="btn-wager-half" class="quick-btn" title="Halve wager">½</button>
+                  <button type="button" id="btn-wager-double" class="quick-btn" title="Double wager">2×</button>
+                  <button type="button" id="btn-wager-max" class="quick-btn" title="All in">Max</button>
+                  <button type="button" id="btn-wager-clear" class="quick-btn" title="Reset to $25">Min</button>
+                </div>
+              </div>
+
+              <div class="action-cta-wrap">
+                <div class="payout-preview">
+                  <span class="payout-label">Est. Payout</span>
+                  <strong id="payout-preview-value" class="payout-amount">$198</strong>
+                </div>
+                <button type="button" id="btn-primary-play" class="primary-play-btn">
+                  <span id="primary-play-label">Flip Coin</span>
+                  <kbd class="kbd-hint" aria-hidden="true">Space</kbd>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Session Ledger -->
+      <aside class="ledger-panel" aria-label="Session statistics and recent plays">
+        <div class="ledger-header">
+          <h2 class="ledger-title">House Ledger</h2>
+          <button type="button" id="btn-clear-ledger" class="subtle-link-btn">Reset Stats</button>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-cell">
+            <span class="stat-label">Rounds</span>
+            <strong id="stat-rounds" class="stat-value">0</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Win Rate</span>
+            <strong id="stat-winrate" class="stat-value">—</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Net P/L</span>
+            <strong id="stat-net" class="stat-value">$0</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Best Hit</span>
+            <strong id="stat-best" class="stat-value">$0</strong>
+          </div>
+        </div>
+
+        <div class="history-section">
+          <div class="history-head">
+            <span class="history-label">Recent Rounds</span>
+            <span class="history-hint">Last 25</span>
+          </div>
+          <ol id="history-list" class="history-list" aria-live="polite">
+            <li class="history-empty">Your play-money bets will appear here once you take your first shot.</li>
+          </ol>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="parlor-footer" role="contentinfo">
+      <p>
+        <strong>Risky Business</strong> is an entertainment-only play-money simulator. No real money is wagered, won, or lost. All outcomes are generated locally in your browser using cryptographic randomness.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Refill Vault Dialog -->
+  <dialog id="refill-dialog" class="parlor-dialog" aria-labelledby="refill-title">
+    <div class="dialog-content">
+      <h2 id="refill-title" class="dialog-title">House Vault</h2>
+      <p class="dialog-copy">Need fresh play chips? Claim a complimentary stack or reset your bankroll to $2,500.</p>
+      <div class="dialog-actions">
+        <button type="button" id="btn-claim-1000" class="dialog-btn dialog-btn-primary">Add +$1,000 Play Chips</button>
+        <button type="button" id="btn-reset-2500" class="dialog-btn dialog-btn-secondary">Reset Bankroll to $2,500</button>
+        <button type="button" id="btn-close-dialog" class="subtle-link-btn">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
